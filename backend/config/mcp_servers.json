@@ -1,0 +1,16 @@
+{
+  "servers": [
+    {
+      "name": "tasks",
+      "type": "http",
+      "url": "http://127.0.0.1:8001/mcp",
+      "description": "Task management server - provides tools for creating, listing, updating, and analyzing tasks"
+    },
+    {
+      "name": "schedule",
+      "type": "http",
+      "url": "http://127.0.0.1:8002/mcp",
+      "description": "Schedule and planning server - provides tools for daily scheduling, focus sessions, and productivity insights"
+    }
+  ]
+}

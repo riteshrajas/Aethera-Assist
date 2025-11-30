@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Aethera Diagnostic Tool</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 2rem;
+            background: #1a1a1a;
+            color: #0f0;
+        }
+
+        .status {
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 1px solid #333;
+            border-radius: 4px;
+        }
+
+        .success {
+            border-color: #0f0;
+            color: #0f0;
+        }
+
+        .error {
+            border-color: #f00;
+            color: #f00;
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            background: #333;
+            color: white;
+            border: none;
+        }
+
+        button:hover {
+            background: #444;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔍 Aethera Diagnostic Tool</h1>
+
+    <div class="status" id="apiStatus">Waiting to test API...</div>
+    <div class="status" id="corsStatus">Waiting to test CORS...</div>
+    <div class="status" id="agentStatus">Waiting to test Agent...</div>
+
+    <button onclick="runDiagnostics()">Run Diagnostics</button>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+
+        async function runDiagnostics() {
+            log('apiStatus', 'Testing API Connection...', 'normal');
+
+            // Test 1: Basic Connectivity
+            try {
+                const res = await fetch(`${API_URL}/`);
+                if (res.ok) {
+                    const data = await res.json();
+                    log('apiStatus', `✅ API Connected: ${data.service} v${data.version}`, 'success');
+                } else {
+                    throw new Error(res.statusText);
+                }
+            } catch (e) {
+                log('apiStatus', `❌ API Failed: ${e.message}`, 'error');
+                return;
+            }
+
+            // Test 2: CORS
+            log('corsStatus', 'Testing CORS...', 'normal');
+            try {
+                const res = await fetch(`${API_URL}/test-cors`);
+                const data = await res.json();
+                log('corsStatus', `✅ CORS Working: ${data.message}`, 'success');
+            } catch (e) {
+                log('corsStatus', `❌ CORS Failed: ${e.message}`, 'error');
+            }
+
+            // Test 3: Agent Chat
+            log('agentStatus', 'Testing Motivation Agent...', 'normal');
+            try {
+                const res = await fetch(`${API_URL}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: 'Ping', agent: 'motivation' })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    log('agentStatus', `✅ Agent Responded: "${data.response.substring(0, 50)}..."`, 'success');
+                } else {
+                    const err = await res.text();
+                    log('agentStatus', `❌ Agent Failed (${res.status}): ${err}`, 'error');
+                }
+            } catch (e) {
+                log('agentStatus', `❌ Agent Error: ${e.message}`, 'error');
+            }
+        }
+
+        function log(id, msg, type) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.className = `status ${type}`;
+        }
+    </script>
+</body>
+
+</html>

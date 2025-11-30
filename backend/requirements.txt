@@ -1,0 +1,25 @@
+# Core ADK and AI
+google-genai
+google-generativeai
+
+# Web Framework
+fastapi
+uvicorn[standard]
+python-multipart
+websockets
+
+# Data Processing
+pydantic
+python-dateutil
+pytz
+
+# Memory & Storage
+aiosqlite
+
+# Utilities
+python-dotenv
+httpx
+requests
+
+# MCP
+mcp
